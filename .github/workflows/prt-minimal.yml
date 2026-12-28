@@ -1,0 +1,12 @@
+name: Minimal PRT
+
+on: pull_request_target
+
+permissions:
+  contents: read
+
+jobs:
+  hi:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "hello from pull_request_target"
