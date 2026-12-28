@@ -1,0 +1,21 @@
+name: Manual Probe
+
+on:
+  workflow_dispatch:
+    inputs:
+      note:
+        description: Note to echo
+        type: string
+        default: probe
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Echo note
+        env:
+          NOTE: ${{ inputs.note }}
+        run: echo "probe note=$NOTE"
