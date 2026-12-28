@@ -1,0 +1,59 @@
+name: Permissions Lab
+
+on:
+  workflow_dispatch:
+
+jobs:
+  read-all:
+    permissions: read-all
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "job read-all"
+
+  contents-read:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "job contents:read"
+
+  issues-write:
+    permissions:
+      contents: read
+      issues: write
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "job issues:write (no mutations performed)"
+
+  checks-write:
+    permissions:
+      contents: read
+      checks: write
+      statuses: write
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "job checks:write statuses:write"
+
+  packages-read:
+    permissions:
+      contents: read
+      packages: read
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "job packages:read"
+
+  pr-write:
+    permissions:
+      contents: read
+      pull-requests: write
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "job pull-requests:write (no mutations performed)"
+
+  oidc:
+    permissions:
+      contents: read
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "job id-token:write"

@@ -1,0 +1,26 @@
+name: Issue Events
+
+on:
+  issues:
+    types: [opened, labeled, closed]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  log-event:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Echo event
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+        run: |
+          echo "event=$EVENT_NAME action=$ACTION"
+          echo "issue=#$ISSUE_NUMBER title=$ISSUE_TITLE"
+          echo "actor=${{ github.actor }}"

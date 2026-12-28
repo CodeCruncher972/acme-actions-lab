@@ -1,0 +1,23 @@
+name: Workflow issue
+description: Report a problem with a workflow trigger or run
+title: "[actions] "
+labels: ["actions"]
+assignees: ["CodeCruncher972"]
+body:
+  - type: input
+    id: workflow
+    attributes:
+      label: Workflow file
+      placeholder: ".github/workflows/ci.yml"
+    validations:
+      required: true
+  - type: textarea
+    id: run
+    attributes:
+      label: Run URL or ID
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+    validations:
+      required: true

@@ -1,0 +1,43 @@
+name: Reusable Build
+
+on:
+  workflow_call:
+    inputs:
+      target:
+        description: Target label
+        required: true
+        type: string
+      mode:
+        description: Build mode
+        required: false
+        type: string
+        default: summary
+    secrets:
+      DEPLOY_TOKEN:
+        description: Optional deploy token (unused in fixture)
+        required: false
+    outputs:
+      result:
+        description: Build result summary
+        value: ${{ jobs.build.outputs.result }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.out.outputs.result }}
+    steps:
+      - name: Build step
+        id: out
+        env:
+          TARGET: ${{ inputs.target }}
+          MODE: ${{ inputs.mode }}
+        run: |
+          echo "reusable build target=$TARGET mode=$MODE"
+          echo "result=ok:$TARGET:$MODE" >> "$GITHUB_OUTPUT"
+      - name: Check secret availability (not value)
+        run: |
+          if [ -n "${{ secrets.DEPLOY_TOKEN }}" ]; then echo "secret present"; else echo "secret not provided"; fi

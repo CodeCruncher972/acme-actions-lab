@@ -1,0 +1,19 @@
+name: Scheduled Maintenance
+
+on:
+  schedule:
+    # Yearly on Jan 1 00:00 UTC — deliberately rare to avoid cron noise in fixture tenant
+    - cron: "0 0 1 1 *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  housekeeping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Echo schedule
+        run: |
+          echo "scheduled housekeeping for ${{ github.repository }}"
+          date -u +%FT%TZ

@@ -1,0 +1,22 @@
+name: Followup
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Report upstream conclusion
+        env:
+          UPSTREAM_CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          UPSTREAM_ID: ${{ github.event.workflow_run.id }}
+          UPSTREAM_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          echo "upstream run $UPSTREAM_ID on $UPSTREAM_BRANCH concluded: $UPSTREAM_CONCLUSION"

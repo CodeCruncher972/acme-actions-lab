@@ -1,0 +1,22 @@
+name: Hello Composite
+description: Benign composite action used by CI
+inputs:
+  name:
+    description: Who to greet
+    required: false
+    default: world
+outputs:
+  greeting:
+    description: Generated greeting
+    value: ${{ steps.greet.outputs.greeting }}
+runs:
+  using: composite
+  steps:
+    - id: greet
+      shell: bash
+      run: |
+        greeting="hello ${{ inputs.name }} from composite action"
+        echo "$greeting"
+        echo "greeting=$greeting" >> "$GITHUB_OUTPUT"
+        mkdir -p build
+        echo "$greeting" > build/composite-ok.txt

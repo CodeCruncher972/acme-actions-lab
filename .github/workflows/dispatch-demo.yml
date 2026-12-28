@@ -1,0 +1,46 @@
+name: Dispatch Demo
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_name:
+        description: Free-form name to echo
+        type: string
+        required: true
+        default: acme
+      environment:
+        description: Environment label
+        type: choice
+        required: true
+        default: staging
+        options: [staging, production, qa]
+      dry_run:
+        description: Dry run
+        type: boolean
+        default: true
+      run_seconds:
+        description: Optional note (unused)
+        type: string
+        default: "0"
+  repository_dispatch:
+    types: [probe, refresh]
+
+permissions:
+  contents: read
+
+jobs:
+  echo-inputs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Show event info
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          CLIENT_PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+          INPUT_TARGET: ${{ inputs.target_name }}
+          INPUT_ENV: ${{ inputs.environment }}
+          INPUT_DRY: ${{ inputs.dry_run }}
+        run: |
+          echo "event=$EVENT_NAME"
+          echo "target=$INPUT_TARGET env=$INPUT_ENV dry_run=$INPUT_DRY"
+          echo "client_payload=$CLIENT_PAYLOAD"
+          echo "actor=${{ github.actor }} ref=${{ github.ref }}"

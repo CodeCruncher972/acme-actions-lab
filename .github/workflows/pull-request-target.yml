@@ -1,0 +1,22 @@
+name: PR Target Probe
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions: read-all
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Echo PR metadata (no PR code checkout)
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+        run: |
+          echo "PR #$PR_NUMBER title=$PR_TITLE"
+          echo "head=$PR_HEAD_REF -> base=$PR_BASE_REF"
+          echo "NOTE: PR code is never checked out in this workflow."

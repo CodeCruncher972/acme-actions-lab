@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      artifact_name: ${{ steps.meta.outputs.artifact_name }}
+      node_matrix: ${{ strategy.job-index }}
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [18, 20]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Meta
+        id: meta
+        run: |
+          echo "artifact_name=build-log-${{ matrix.node-version }}" >> "$GITHUB_OUTPUT"
+          echo "runner=${{ runner.os }} host=$(hostname)"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Composite greeting
+        id: hello
+        uses: ./.github/actions/hello-composite
+        with:
+          name: "node-${{ matrix.node-version }}"
+      - name: Cache build output
+        uses: actions/cache@v4
+        with:
+          path: build
+          key: build-${{ runner.os }}-${{ matrix.node-version }}-${{ hashFiles('package.json') }}
+      - name: Run checks (benign)
+        run: |
+          echo "checking with node $(node --version)"
+          echo "greeting=${{ steps.hello.outputs.greeting }}"
+          mkdir -p build
+          date -u +%FT%TZ > build/timestamp.txt
+          echo "commit=${{ github.sha }} ref=${{ github.ref }}" >> build/timestamp.txt
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log-${{ matrix.node-version }}
+          path: build/
+          retention-days: 7
+
+  summary:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Summarize
+        run: |
+          echo "### CI summary" >> "$GITHUB_STEP_SUMMARY"
+          echo "- artifact prefix: ${{ needs.build.outputs.artifact_name }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- node matrix index: ${{ needs.build.outputs.node_matrix }}" >> "$GITHUB_STEP_SUMMARY"

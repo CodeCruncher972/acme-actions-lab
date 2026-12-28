@@ -1,0 +1,51 @@
+name: Environment Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      env:
+        description: Environment to deploy
+        type: choice
+        default: staging
+        options: [staging, production]
+      version:
+        description: Version tag
+        type: string
+        default: "1.0.0"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-staging:
+    environment:
+      name: staging
+      url: https://staging.acme.example
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy staging
+        run: |
+          echo "deploying ${{ inputs.version }} to staging"
+          echo "host=$(hostname) user=$(id -un)"
+
+  deploy-production:
+    needs: deploy-staging
+    if: inputs.env == 'production'
+    environment:
+      name: production
+      url: https://www.acme.example
+    permissions:
+      contents: read
+      id-token: write
+      deployments: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Request OIDC token (value never printed)
+        run: |
+          echo "ACTIONS_ID_TOKEN_REQUEST_URL set: $([ -n "$ACTIONS_ID_TOKEN_REQUEST_URL" ] && echo yes || echo no)"
+      - name: Deploy production
+        run: |
+          echo "deploying ${{ inputs.version }} to production"
+          echo "host=$(hostname) user=$(id -un)"

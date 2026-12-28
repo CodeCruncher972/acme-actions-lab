@@ -1,0 +1,20 @@
+name: Caller
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Target for reusable workflow
+        type: string
+        default: caller-target
+
+permissions:
+  contents: read
+
+jobs:
+  call-reusable:
+    uses: ./.github/workflows/reusable.yml
+    with:
+      target: ${{ inputs.target }}
+      mode: caller
+    secrets: inherit
